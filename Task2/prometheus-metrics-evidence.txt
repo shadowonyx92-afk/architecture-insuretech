@@ -1,0 +1,24 @@
+Команды для проверки:
+
+kubectl get pods -n monitoring -o wide
+kubectl exec -n monitoring deploy/prometheus-server -- wget -q -O- 'http://localhost:9090/api/v1/query?query=http_requests_total'
+kubectl get --raw '/apis/custom.metrics.k8s.io/v1beta1/namespaces/default/pods/*/http_requests_per_second'
+
+Результат:
+
+NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+prometheus-server-6cbdc8ffdf-rvn76   2/2     Running   0          76s   10.244.0.196   minikube   <none>           <none>
+
+Prometheus собирает метрику приложения:
+
+http_requests_total{app="scaletestapp", job="kubernetes-pods", namespace="default", pod="scaletestapp-68bf849fbd-sg7j4"} 0
+
+Custom metrics API отдаёт метрику для HPA:
+
+metricName: http_requests_per_second
+pod: scaletestapp-68bf849fbd-2bbf8
+value: 0
+
+metricName: http_requests_per_second
+pod: scaletestapp-68bf849fbd-tzsv8
+value: 0

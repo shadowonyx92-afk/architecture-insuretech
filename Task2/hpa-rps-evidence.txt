@@ -1,0 +1,35 @@
+Команды для проверки:
+
+kubectl run load-generator --image=busybox:1.36 --restart=Never -- /bin/sh -c 'for n in 1 2 3 4 5; do while true; do wget -q -O- http://scaletestapp.default.svc.cluster.local/ >/dev/null; done & done; sleep 180'
+kubectl get hpa scaletestapp-rps
+kubectl get pods -l app=scaletestapp -o wide
+kubectl describe hpa scaletestapp-rps
+
+Результат:
+
+NAME               REFERENCE                 TARGETS     MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp-rps   Deployment/scaletestapp   65616m/10   1         10        10         2m28s
+
+NAME                            READY   STATUS    RESTARTS   AGE    IP             NODE       NOMINATED NODE   READINESS GATES
+scaletestapp-68bf849fbd-22s4x   1/1     Running   0          73s    10.244.0.205   minikube   <none>           <none>
+scaletestapp-68bf849fbd-2bbf8   1/1     Running   0          9m4s   10.244.0.187   minikube   <none>           <none>
+scaletestapp-68bf849fbd-6m7bn   1/1     Running   0          73s    10.244.0.204   minikube   <none>           <none>
+scaletestapp-68bf849fbd-7dfw8   1/1     Running   0          88s    10.244.0.200   minikube   <none>           <none>
+scaletestapp-68bf849fbd-cr6z8   1/1     Running   0          73s    10.244.0.203   minikube   <none>           <none>
+scaletestapp-68bf849fbd-mm5hb   1/1     Running   0          88s    10.244.0.201   minikube   <none>           <none>
+scaletestapp-68bf849fbd-n7n4s   1/1     Running   0          73s    10.244.0.206   minikube   <none>           <none>
+scaletestapp-68bf849fbd-n8c87   1/1     Running   0          58s    10.244.0.208   minikube   <none>           <none>
+scaletestapp-68bf849fbd-p7lbc   1/1     Running   0          88s    10.244.0.202   minikube   <none>           <none>
+scaletestapp-68bf849fbd-rnl42   1/1     Running   0          58s    10.244.0.207   minikube   <none>           <none>
+
+Фрагмент describe hpa:
+
+Metrics:
+  "http_requests_per_second" on pods:  65616m / 10
+
+Deployment pods: 10 current / 10 desired
+
+Events:
+  Normal  SuccessfulRescale  horizontal-pod-autoscaler  New size: 4; reason: pods metric http_requests_per_second above target
+  Normal  SuccessfulRescale  horizontal-pod-autoscaler  New size: 8; reason: pods metric http_requests_per_second above target
+  Normal  SuccessfulRescale  horizontal-pod-autoscaler  New size: 10; reason: pods metric http_requests_per_second above target

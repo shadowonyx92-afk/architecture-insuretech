@@ -1,0 +1,25 @@
+Команды для проверки:
+
+kubectl get hpa scaletestapp-memory
+kubectl get pods -l app=scaletestapp -o wide
+kubectl describe hpa scaletestapp-memory
+
+Результат:
+
+NAME                  REFERENCE                 TARGETS            MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp-memory   Deployment/scaletestapp   memory: 196%/80%   1         10        3          20h
+
+NAME                            READY   STATUS    RESTARTS   AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+scaletestapp-68bf849fbd-2bbf8   1/1     Running   0          91s   10.244.0.187   minikube   <none>           <none>
+scaletestapp-68bf849fbd-6xklg   1/1     Running   0          27s   10.244.0.189   minikube   <none>           <none>
+scaletestapp-68bf849fbd-tzsv8   1/1     Running   0          27s   10.244.0.188   minikube   <none>           <none>
+
+Фрагмент describe hpa:
+
+Metrics:
+  resource memory on pods  (as a percentage of request):  196% (10056Ki) / 80%
+
+Deployment pods: 3 current / 3 desired
+
+Events:
+  Normal   SuccessfulRescale   horizontal-pod-autoscaler   New size: 3; reason: memory resource utilization (percentage of request) above target
